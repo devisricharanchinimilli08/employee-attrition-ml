@@ -1,0 +1,57 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+
+# 2. Load dataset - Manually parse to ensure correct column splitting and cleaning
+
+with open(employee_attrition_plus_1500_separated.csv, 'r') as f
+    lines = f.readlines()
+
+# Clean up header remove BOM, strip whitespace, and strip quotes
+raw_header = lines[0].strip()
+if raw_header.startswith('﻿')
+    raw_header = raw_header[1]
+header = [h.strip().strip('') for h in raw_header.split(',')]
+
+# Clean up data strip whitespace and strip quotes
+data = [[item.strip().strip('') for item in line.strip().split(',')] for line in lines[1]]
+
+df = pd.DataFrame(data, columns=header)
+
+# Convert appropriate columns to numeric types
+for col in ['age', 'experience', 'salary', 'work_hours', 'job_satisfaction']
+    df[col] = pd.to_numeric(df[col])
+
+
+X = df.drop(attrition_risk, axis=1)
+y = df[attrition_risk]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 5. Scale data
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# 6. Train KNN model
+KNN = KNeighborsClassifier(n_neighbors=3)
+KNN.fit(X_train, y_train)
+
+# 7. USER INPUT (using Colab Forms for a better UI)
+age = 39 # @param {typeinteger, min18, max70, step1}
+experience = 14 # @param {typeinteger, min0, max50, step1}
+salary = 100000 # @param {typeinteger, min0, max200000, step1000}
+work_hours = 80 # @param {typeinteger, min1, max16, step1}
+job_satisfaction = 3 # @param {typeslider, min1, max5, step1}
+
+# 8. Predict result
+# Create a DataFrame for user input with appropriate column names
+user_data_df = pd.DataFrame([[age, experience, salary, work_hours, job_satisfaction]],
+                              columns=['age', 'experience', 'salary', 'work_hours', 'job_satisfaction'])
+user_data_scaled = scaler.transform(user_data_df)
+
+prediction = KNN.predict(user_data_scaled)
+print(nEmployee Attrition Risk, prediction[0])
